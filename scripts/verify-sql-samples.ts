@@ -46,6 +46,8 @@ const ENGINE_SPECIFIC = new Set([
   'data/timescaledb.md',
   // AWS IoT rules SQL: topic filters in FROM, IoT functions.
   'aws/aws-iot-core.md',
+  // Amplify's managed Postgres: RLS policies, grants, auth.uid().
+  'aws/aws-amplify.md',
 ]);
 
 // Minimal schema covering the tables the catalog's SQL examples assume
