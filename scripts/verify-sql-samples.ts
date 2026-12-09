@@ -43,6 +43,7 @@ const ENGINE_SPECIFIC = new Set([
   'data/postgresql-migrations.md',
   'data/pgvector.md',
   'foundations/rag-retrieval.md',
+  'foundations/semantic-search.md',
   'data/timescaledb.md',
   // AWS IoT rules SQL: topic filters in FROM, IoT functions.
   'aws/aws-iot-core.md',
