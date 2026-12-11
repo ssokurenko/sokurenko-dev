@@ -34,6 +34,9 @@ cheatsheet:
     - foundations/rag-retrieval
     - foundations/ai-building-blocks
     - foundations/ai-agents
+  video:
+    youtube: RsdEV35Y63s
+    title: "Ontologies for Developers: Model What Your Data Means"
 ---
 
 ## Mental model

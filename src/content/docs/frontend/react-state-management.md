@@ -35,6 +35,9 @@ cheatsheet:
     - frontend/zustand
     - frontend/jotai
   pdf: true
+  video:
+    youtube: ljMwwWPURrI
+    title: "Where React State Belongs: Query Cache, Local, Global Store Last"
 ---
 
 ## Mental model

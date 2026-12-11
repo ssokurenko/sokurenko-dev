@@ -32,6 +32,9 @@ cheatsheet:
     - backend/mcp
     - foundations/ai-agents
     - practices/owasp-llm-agentic
+  video:
+    youtube: sT_4ctcE-CY
+    title: "AI Engineering Building Blocks: LLM, RAG, MCP, Skills, Agents, Which One Is Your AI App Missing?"
 ---
 
 ## Mental model

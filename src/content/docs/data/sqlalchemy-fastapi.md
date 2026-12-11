@@ -33,6 +33,9 @@ cheatsheet:
     - languages/python
     - data/postgresql
     - data/postgresql-migrations
+  video:
+    youtube: ynkolfd-r98
+    title: "SQLAlchemy + FastAPI in 4 Minutes: Sessions, Loading and the Await Traps"
 ---
 
 ## Mental model

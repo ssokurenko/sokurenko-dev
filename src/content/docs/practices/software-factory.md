@@ -33,6 +33,9 @@ cheatsheet:
     - tooling/github-actions
     - tooling/claude-code
     - practices/supply-chain-security
+  video:
+    youtube: MPG9i6mvmpE
+    title: "Build a Software Factory: AI Agents Turn Issues into Pull Requests"
 ---
 
 ## Mental model

@@ -28,6 +28,9 @@ cheatsheet:
     - foundations/ai-agents
     - foundations/rag-retrieval
     - data/drizzle
+  video:
+    youtube: yV8d8YYDEV4
+    title: "pgvector in Practice: Fast Vector Search Without Losing Rows"
 ---
 
 ## Mental model

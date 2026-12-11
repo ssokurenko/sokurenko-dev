@@ -29,6 +29,9 @@ cheatsheet:
     - foundations/ai-agents
     - practices/testing-strategy
     - practices/owasp-llm-agentic
+  video:
+    youtube: kCLn69SMfUE
+    title: "Amazon Quick: Build a Trusted AI Agent in a Day (The Six-Phase Method)"
 ---
 
 ## Mental model

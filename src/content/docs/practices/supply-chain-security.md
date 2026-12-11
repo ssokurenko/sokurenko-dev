@@ -37,6 +37,9 @@ cheatsheet:
     - backend/nodejs
     - practices/owasp-top-10
     - practices/owasp-llm-agentic
+  video:
+    youtube: 4kdNLJ436A0
+    title: "Lock Down npm install: Supply-Chain Security for Node in 4 Minutes"
 ---
 
 ## Mental model

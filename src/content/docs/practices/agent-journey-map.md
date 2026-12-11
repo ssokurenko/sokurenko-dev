@@ -18,6 +18,9 @@ cheatsheet:
     - backend/rest
     - backend/mcp
     - practices/owasp-llm-agentic
+  video:
+    youtube: vchzMxWTKT0
+    title: "Agent Journey Map: 7 Steps to Software AI Agents Can Use"
 ---
 
 ## Mental model

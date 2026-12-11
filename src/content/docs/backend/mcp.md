@@ -33,6 +33,9 @@ cheatsheet:
     - practices/owasp-llm-agentic
     - tooling/claude-code
     - foundations/ai-ml
+  video:
+    youtube: XfgTvP4tHxE
+    title: "MCP in 4 Minutes: Build, Connect and Secure an MCP Server"
 ---
 
 ## Mental model
