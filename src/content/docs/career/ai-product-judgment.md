@@ -28,6 +28,9 @@ cheatsheet:
     - foundations/rag-evals
     - practices/owasp-llm-agentic
     - career/influence
+  video:
+    youtube: 6dYW0dl-J18
+    title: "AI Product Judgment: Decide What to Build and Prove It Works"
 ---
 
 ## Mental model

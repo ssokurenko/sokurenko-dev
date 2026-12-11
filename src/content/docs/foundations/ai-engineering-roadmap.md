@@ -59,6 +59,9 @@ cheatsheet:
     - backend/mcp
     - data/pgvector
     - practices/owasp-llm-agentic
+  video:
+    youtube: TjctfERkcPo
+    title: "AI Engineering Roadmap: What to Build Around the Model, in Order"
 ---
 
 ## Mental model

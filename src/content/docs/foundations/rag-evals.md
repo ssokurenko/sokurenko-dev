@@ -27,6 +27,9 @@ cheatsheet:
     - foundations/ai-agents
     - foundations/ai-ml
     - data/pgvector
+  video:
+    youtube: WLYXxtumJA4
+    title: "RAG Evals: Find Which Half Broke and Prove a Change Helped"
 ---
 
 ## Mental model

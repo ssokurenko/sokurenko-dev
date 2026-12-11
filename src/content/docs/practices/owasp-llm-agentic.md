@@ -24,6 +24,9 @@ cheatsheet:
     - backend/mcp
     - practices/supply-chain-security
     - practices/ai-coding-agents
+  video:
+    youtube: -VSCNCXQJpk
+    title: "OWASP Top 10 for LLM & Agentic Apps, Put to Work in 4 Minutes"
 ---
 
 ## Mental model

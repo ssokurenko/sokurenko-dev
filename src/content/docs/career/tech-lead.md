@@ -30,6 +30,9 @@ cheatsheet:
     - career/technical-writing
     - career/sustainable-pace
     - practices/adr-design-docs
+  video:
+    youtube: HTt3PneZQmQ
+    title: "New Tech Lead? Own the Split, Delegate Clearly, Keep Work Moving"
 ---
 
 ## Mental model

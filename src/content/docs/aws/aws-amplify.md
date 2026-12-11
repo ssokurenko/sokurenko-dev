@@ -54,6 +54,9 @@ cheatsheet:
     - data/postgresql-migrations
     - backend/web-auth
     - tooling/github-actions
+  video:
+    youtube: oI6t8xlr_qE
+    title: "Ship a Web App + Postgres on AWS Amplify Gen 3 (One Config File)"
 ---
 
 ## Mental model

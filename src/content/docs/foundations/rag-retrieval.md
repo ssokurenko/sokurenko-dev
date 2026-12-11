@@ -27,6 +27,9 @@ cheatsheet:
     - data/pgvector
     - foundations/ai-ml
     - foundations/ai-agents
+  video:
+    youtube: F1ZeTS6VZvs
+    title: "Build RAG Retrieval That Finds the Right Chunk (pgvector)"
 ---
 
 ## Mental model

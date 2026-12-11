@@ -15,6 +15,9 @@ cheatsheet:
   difficulty: intermediate
   tags: [api, server, web, typescript]
   related: [backend/express, backend/nodejs]
+  video:
+    youtube: lSsiYF15uE8
+    title: "Hono in Practice: One API on Workers, Bun, Deno and Node"
 ---
 
 ## Mental model

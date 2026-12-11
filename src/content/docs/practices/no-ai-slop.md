@@ -20,6 +20,9 @@ cheatsheet:
     - practices/software-factory
     - career/technical-writing
     - career/feedback
+  video:
+    youtube: V8Cf61Jn6Z8
+    title: "Stop Shipping AI Slop: Think First, Own It, Review by Stakes"
 ---
 
 ## Mental model

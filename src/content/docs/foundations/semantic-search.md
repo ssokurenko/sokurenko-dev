@@ -32,6 +32,9 @@ cheatsheet:
     - data/pgvector
     - data/postgresql
     - foundations/ai-ml
+  video:
+    youtube: ma33iB3qhQM
+    title: "Semantic Search in Postgres: pgvector, Hybrid Search and Recall"
 ---
 
 ## Mental model

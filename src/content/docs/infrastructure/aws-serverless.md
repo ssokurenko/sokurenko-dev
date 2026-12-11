@@ -18,6 +18,9 @@ cheatsheet:
     - foundations/microservices
     - foundations/queuing-systems
     - backend/rest
+  video:
+    youtube: 9RSLWYDw7vg
+    title: "Build a Serverless API on AWS: Lambda, DynamoDB, Events and SAM"
 ---
 
 ## Mental model

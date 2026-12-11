@@ -21,6 +21,9 @@ cheatsheet:
   difficulty: intermediate
   tags: [ai, agents, skills, cursor, claude-code, verification]
   related: [tooling/claude-code, practices/ai-coding-agents, foundations/ai-agents]
+  video:
+    youtube: dHa35UjWVNY
+    title: "pstack: Make Your Coding Agent Prove Its Work"
 ---
 
 ## Mental model

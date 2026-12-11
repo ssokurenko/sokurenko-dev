@@ -37,6 +37,9 @@ cheatsheet:
     - foundations/system-design
     - foundations/queuing-systems
     - data/kafka
+  video:
+    youtube: _HxTnXjv2gc
+    title: "Use Redis Without Stalling It: Caches, Locks and Queues That Hold Up"
 ---
 
 ## Mental model

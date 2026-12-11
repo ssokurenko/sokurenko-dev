@@ -27,6 +27,9 @@ cheatsheet:
     - career/technical-writing
     - foundations/system-design
     - practices/code-review
+  video:
+    youtube: M-N_xth2hJw
+    title: "ADRs and Design Docs: Write Down Why, So Nobody Undoes It"
 ---
 
 ## Mental model
