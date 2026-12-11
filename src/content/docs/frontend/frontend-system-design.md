@@ -57,7 +57,7 @@ point back to.
 
 ```text
 News feed, scoped:
-  in   view feed, infinite scroll, like, post text
+  in   feed, infinite scroll, like, post text
   out  comments, DMs, notifications
   users  mobile-first, 3G-class networks
   data   ~20 posts per page, new posts arrive
@@ -85,10 +85,10 @@ static landing page, a server-rendered product page and a client
 dashboard can live in one app.
 
 ```text
-route         rendering     why
-/             static        same for everyone
-/p/:id        SSR + cache   indexed, changes daily
-/app/*        CSR           private, interactive
+route     rendering    why
+/         static       same for everyone
+/p/:id    SSR + cache  indexed, changes daily
+/app/*    CSR          private, interactive
 ```
 
 > **Gotcha:** A server-rendered page looks ready before it is.
@@ -110,11 +110,11 @@ reuse. Put an error boundary around each region that can fail on its
 own, so one broken widget does not blank the whole page.
 
 ```text
-FeedPage           route: loads data, owns ?tab=
-  Composer         local form state
-  ErrorBoundary    isolates the feed
-    FeedList       reads feed cache, virtualizes
-      PostCard     props only
+FeedPage          route: data, owns ?tab=
+  Composer        local form state
+  ErrorBoundary   isolates the feed
+    FeedList      reads cache, virtualizes
+      PostCard    props only
 ```
 
 ## State and data model
@@ -143,7 +143,9 @@ type Feed = {
 
 const feed: Feed = {
   users: { u1: { id: "u1", name: "Ada" } },
-  posts: { p1: { id: "p1", text: "Hi", by: "u1" } },
+  posts: {
+    p1: { id: "p1", text: "Hi", by: "u1" },
+  },
   order: ["p1"],
 };
 ```
@@ -170,20 +172,20 @@ no longer needs, such as a search the next keystroke replaced.
 
 ```ts
 type Page = { items: string[]; next?: string };
-
 async function load(
   after: string,
   signal: AbortSignal,
 ): Promise<Page> {
   const q = new URLSearchParams({ after });
-  const res = await fetch(`/feed?${q}`, { signal });
+  const url = `/feed?${q}`;
+  const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(`${res.status}`);
   return (await res.json()) as Page;
 }
 
 const ctrl = new AbortController();
 load("p42", ctrl.signal).catch(() => {});
-ctrl.abort(); // fetch rejects with "AbortError"
+ctrl.abort(); // rejects with "AbortError"
 ```
 
 > **Gotcha:** Over HTTP/1.1, a browser allows only six SSE
@@ -222,7 +224,7 @@ visible(4000, 10_000);
 // { start: 95, end: 125, offsetY: 3800 }
 ```
 
-> **Tip:** Virtualized rows are not in the DOM, so browser find
+> **Gotcha:** Virtualized rows are not in the DOM, so browser find
 > (Ctrl+F) and screen readers cannot reach them. Paginate or offer a
 > "load more" when users need to search the whole list.
 
@@ -255,7 +257,7 @@ async function toggle(id: string) {
   const res = await fetch(`/api/todos/${id}`, {
     method: "PATCH",
   }).catch(() => null);
-  if (!res?.ok) flip(id); // undo only this change
+  if (!res?.ok) flip(id); // undo this change
 }
 ```
 
