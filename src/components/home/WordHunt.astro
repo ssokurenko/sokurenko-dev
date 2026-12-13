@@ -1,0 +1,429 @@
+---
+/**
+ * Home-page hero widget: an 8×8 word-search board. Letters fade in and out
+ * at what looks like random, until some of them line up into the name of a
+ * technology the catalog covers. It is then circled with the headline's
+ * yellow marker, linked to that sheet, held, and dissolved back into noise.
+ *
+ * The word list lives in src/config/hero-words.ts.
+ *
+ * Constraints it honours (CLAUDE.md rule 10, spec 04):
+ * - Vanilla script, no framework runtime, no third-party request.
+ * - The board is server-rendered as a complete frame (first word already
+ *   found), so no-JS and `prefers-reduced-motion` visitors get a finished
+ *   static image, and nothing reflows when the script starts (CLS).
+ * - Decorative duplicate of navigation the page already has (SectionGrid
+ *   links every sheet), so it is aria-hidden and the marker link is
+ *   pointer-only (tabindex -1). Meaning never rests on colour alone: the
+ *   found word is outlined and its neighbours fade back.
+ * - `.wh` is the size container: every board measurement is in `cqi`, so
+ *   the whole board scales as one piece. (`cqi` resolves against an
+ *   *ancestor* container, so it can't be the board itself.) `not-content`
+ *   opts out of Starlight's prose `* + *` margins.
+ */
+import { getCollection } from 'astro:content';
+import { HERO_WORDS } from '../../config/hero-words';
+import {
+	GRID,
+	assertWord,
+	mulberry32,
+	noiseLetter,
+	place,
+} from './word-hunt';
+
+// Build-time validation: a bad word or a dead sheet id fails the build.
+const entries = await getCollection('docs');
+const titles = new Map(entries.map((e) => [e.id, e.data.title]));
+const words = HERO_WORDS.map(({ word, sheet }) => {
+	const title = titles.get(sheet);
+	if (!title) {
+		throw new Error(
+			`hero-words.ts: "${word}" points at sheet "${sheet}", which does not exist`,
+		);
+	}
+	return { w: assertWord(word), href: `/${sheet}/`, title };
+});
+if (words.length === 0) throw new Error('hero-words.ts: list is empty');
+
+// Static first frame — seeded, so every build renders the same board.
+const rand = mulberry32(0x5eed);
+const first = words[0];
+const placement = place(first.w.length, rand);
+const letters: (string | null)[] = Array(GRID * GRID).fill(null);
+placement.cells.forEach((cell, k) => (letters[cell] = first.w[k]));
+for (let n = 0; n < 18; n++) {
+	const cell = Math.floor(rand() * letters.length);
+	if (letters[cell] === null) letters[cell] = noiseLetter(rand);
+}
+const hit = new Set(placement.cells);
+const markArea =
+	placement.dir === 'across'
+		? `${placement.row + 1} / ${placement.col + 1} / span 1 / span ${first.w.length}`
+		: `${placement.row + 1} / ${placement.col + 1} / span ${first.w.length} / span 1`;
+---
+
+<div
+	class="wh not-content"
+	aria-hidden="true"
+	data-word-hunt
+	data-words={JSON.stringify(words)}
+	data-first={JSON.stringify(placement)}
+>
+	<div class="wh-board is-found">
+		<a
+			class="wh-mark is-on"
+			data-dir={placement.dir}
+			href={first.href}
+			title={`${first.title} cheat sheet`}
+			tabindex="-1"
+			style={`grid-area: ${markArea}`}
+		></a>
+		{
+			letters.map((ch, i) => (
+				<span
+					class:list={['wh-cell', { 'is-on': ch, 'is-hit': hit.has(i) }]}
+					style={`grid-area: ${Math.floor(i / GRID) + 1} / ${(i % GRID) + 1}; --i: ${placement.cells.indexOf(i)}`}
+				>
+					<span class="wh-ch">{ch ?? ''}</span>
+				</span>
+			))
+		}
+	</div>
+</div>
+
+<script>
+	import {
+		GRID,
+		noiseLetter,
+		place,
+		type Placement,
+	} from './word-hunt';
+
+	interface Word {
+		w: string;
+		href: string;
+		title: string;
+	}
+
+	// Timings, in ms of *running* time (the clock stops while paused).
+	const TICK = 140; // one noise event per tick
+	const FADE = 260; // must match the .wh-ch transition below
+	const REVEAL_FROM = 900; // first target letter lands
+	const REVEAL_TO = 3400; // last target letter lands
+	const SETTLE = 450; // beat between last letter and the marker
+	const HOLD = 1800; // marker stays up
+	const GAP = 900; // dissolve before the next word starts
+	const DENSITY = 0.3; // share of tiles showing a letter during noise
+
+	function run(root: HTMLElement) {
+		const board = root.querySelector<HTMLElement>('.wh-board')!;
+		const mark = root.querySelector<HTMLAnchorElement>('.wh-mark')!;
+		const cells = [...root.querySelectorAll<HTMLElement>('.wh-cell')];
+		const words: Word[] = JSON.parse(root.dataset.words!);
+		const N = GRID * GRID;
+
+		const shown: (string | null)[] = cells.map((c) =>
+			c.classList.contains('is-on') ? c.textContent!.trim() : null,
+		);
+		const locked = new Set<number>();
+		const tokens = new Array<number>(N).fill(0);
+
+		// ---- a pausable virtual clock -----------------------------------
+		let now = 0;
+		let last = 0;
+		let paused = false;
+		const queue: { at: number; fn: () => void }[] = [];
+		const after = (ms: number, fn: () => void) =>
+			queue.push({ at: now + ms, fn });
+
+		let noiseOn = false;
+		let nextTick = 0;
+
+		function frame(t: number) {
+			// Cap dt so a throttled tab doesn't fast-forward a whole cycle.
+			if (!paused) now += Math.min(t - (last || t), 100);
+			last = t;
+			if (!paused) {
+				if (noiseOn && now >= nextTick) {
+					noise();
+					nextTick = now + TICK;
+				}
+				queue.sort((a, b) => a.at - b.at);
+				while (queue.length && queue[0].at <= now) queue.shift()!.fn();
+			}
+			requestAnimationFrame(frame);
+		}
+
+		// ---- cell primitives ---------------------------------------------
+		function show(i: number, ch: string) {
+			const cell = cells[i];
+			const token = ++tokens[i];
+			const put = () => {
+				if (tokens[i] !== token) return;
+				cell.firstElementChild!.textContent = ch;
+				cell.classList.add('is-on');
+			};
+			if (shown[i] !== null) {
+				cell.classList.remove('is-on');
+				setTimeout(put, FADE);
+			} else put();
+			shown[i] = ch;
+		}
+
+		function hide(i: number) {
+			tokens[i]++;
+			shown[i] = null;
+			cells[i].classList.remove('is-on');
+		}
+
+		// ---- noise ---------------------------------------------------------
+		let bias = '';
+		function noise() {
+			const i = Math.floor(Math.random() * N);
+			if (locked.has(i)) return;
+			const on = shown.filter((s) => s !== null).length;
+			const target = DENSITY * N;
+			if (shown[i] === null) {
+				if (on < target) show(i, noiseLetter(Math.random, bias));
+			} else if (on > target || Math.random() < 0.55) {
+				hide(i);
+			} else {
+				show(i, noiseLetter(Math.random, bias));
+			}
+		}
+
+		// ---- the cycle -----------------------------------------------------
+		let index = 0;
+		let current: Placement = JSON.parse(root.dataset.first!);
+
+		function cycle() {
+			index = (index + 1) % words.length;
+			const word = words[index];
+			const p = place(word.w.length, Math.random, current);
+			current = p;
+			bias = word.w;
+			noiseOn = true;
+
+			// Letters land in a shuffled order at random-but-sorted times, so
+			// the word assembles out of the noise rather than typing itself.
+			const order = p.cells.map((_, k) => k).sort(() => Math.random() - 0.5);
+			const times = order
+				.map(() => REVEAL_FROM + Math.random() * (REVEAL_TO - REVEAL_FROM))
+				.sort((a, b) => a - b);
+			order.forEach((k, n) => {
+				after(times[n], () => {
+					locked.add(p.cells[k]);
+					show(p.cells[k], word.w[k]);
+				});
+			});
+			after(REVEAL_TO + SETTLE, () => found(word, p));
+		}
+
+		function found(word: Word, p: Placement) {
+			noiseOn = false;
+			const len = p.cells.length;
+			mark.href = word.href;
+			mark.title = `${word.title} cheat sheet`;
+			mark.dataset.dir = p.dir;
+			mark.style.gridArea =
+				p.dir === 'across'
+					? `${p.row + 1} / ${p.col + 1} / span 1 / span ${len}`
+					: `${p.row + 1} / ${p.col + 1} / span ${len} / span 1`;
+			p.cells.forEach((c, k) => {
+				cells[c].style.setProperty('--i', String(k));
+				cells[c].classList.add('is-hit');
+			});
+			// Next frame, so the new grid-area is applied before the wipe.
+			requestAnimationFrame(() => {
+				mark.classList.add('is-on');
+				board.classList.add('is-found');
+			});
+			after(HOLD, () => release(p));
+		}
+
+		function release(p: Placement) {
+			mark.classList.add('is-out');
+			board.classList.remove('is-found');
+			setTimeout(() => mark.classList.remove('is-on', 'is-out'), 400);
+			p.cells.forEach((c) => {
+				cells[c].classList.remove('is-hit');
+				locked.delete(c);
+				// Most of the word dissolves, staggered; a few letters linger
+				// as noise so the board never snaps back to empty.
+				if (Math.random() < 0.7) after(Math.random() * GAP, () => hide(c));
+			});
+			noiseOn = true;
+			after(GAP, cycle);
+		}
+
+		// ---- pausing -------------------------------------------------------
+		let visible = true;
+		let hovering = false;
+		const sync = () => {
+			paused = !visible || hovering || document.hidden;
+		};
+		new IntersectionObserver(([e]) => {
+			visible = e.isIntersecting;
+			sync();
+		}).observe(root);
+		document.addEventListener('visibilitychange', sync);
+		// Hovering the marker holds the word so it can be clicked.
+		mark.addEventListener('pointerenter', () => ((hovering = true), sync()));
+		mark.addEventListener('pointerleave', () => ((hovering = false), sync()));
+
+		// The server-rendered frame is word 0, already found: hold it
+		// briefly, then hand over to the loop.
+		after(HOLD, () => release(current));
+		requestAnimationFrame(frame);
+	}
+
+	if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		document
+			.querySelectorAll<HTMLElement>('[data-word-hunt]')
+			.forEach(run);
+	}
+</script>
+
+<style>
+	.wh {
+		--mark: #f2c744;
+		--ink: #1c1c1e;
+		container-type: inline-size;
+		inline-size: 100%;
+		max-inline-size: 18rem;
+		margin: 2rem auto 0;
+	}
+
+	:global(:root[data-theme='light']) .wh {
+		--mark: #ffdf5e;
+	}
+
+	.wh-board {
+		display: grid;
+		grid-template: repeat(8, 1fr) / repeat(8, 1fr);
+		gap: 1.6cqi;
+		aspect-ratio: 1;
+		padding: 3cqi;
+		border: 1px solid var(--sl-color-hairline);
+		border-radius: 4cqi;
+		background:
+			radial-gradient(
+				120% 90% at 0% 0%,
+				color-mix(in srgb, var(--sl-color-accent) 10%, transparent),
+				transparent 60%
+			),
+			var(--sl-color-bg);
+		box-shadow: 0 1.5rem 3rem -1.5rem rgb(0 0 0 / 0.35);
+	}
+
+	.wh-cell {
+		display: grid;
+		place-items: center;
+		z-index: 1;
+		/* Lets clicks through to the marker link underneath. */
+		pointer-events: none;
+		border-radius: 1.6cqi;
+		background: var(--sl-color-gray-6);
+		border: 1px solid var(--sl-color-hairline-light);
+		font-family: var(--sl-font-system-mono, ui-monospace, monospace);
+		font-size: 5.6cqi;
+		font-weight: 700;
+		line-height: 1;
+		color: var(--sl-color-white);
+		transition:
+			background-color 0.35s,
+			border-color 0.35s;
+	}
+
+	.wh-ch {
+		opacity: 0;
+		transform: scale(0.6);
+		filter: blur(3px);
+		transition:
+			opacity 0.26s ease,
+			transform 0.26s ease,
+			filter 0.26s ease,
+			color 0.3s;
+	}
+
+	.is-on .wh-ch {
+		opacity: 1;
+		transform: none;
+		filter: none;
+	}
+
+	/* Found: everything that isn't the word steps back. */
+	.is-found .wh-cell.is-on:not(.is-hit) .wh-ch {
+		opacity: 0.22;
+	}
+
+	.wh-cell.is-hit {
+		background: transparent;
+		border-color: transparent;
+	}
+
+	.is-found .is-hit .wh-ch {
+		color: var(--ink);
+		animation: wh-pop 0.42s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+		animation-delay: calc(var(--i, 0) * 45ms + 120ms);
+	}
+
+	@keyframes wh-pop {
+		40% {
+			transform: scale(1.28);
+		}
+	}
+
+	/* The newspaper-puzzle marker: a capsule that wipes in along the word. */
+	.wh-mark {
+		z-index: 0;
+		margin: -0.6cqi;
+		border-radius: 999px;
+		background: var(--mark);
+		border: 2px solid var(--ink);
+		box-shadow: 0 0 0 0.35rem color-mix(in srgb, var(--mark) 22%, transparent);
+		opacity: 0;
+		pointer-events: none;
+		clip-path: inset(0 100% 0 0 round 999px);
+		transition:
+			clip-path 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+			opacity 0.2s,
+			transform 0.2s;
+	}
+
+	.wh-mark[data-dir='down'] {
+		clip-path: inset(0 0 100% 0 round 999px);
+	}
+
+	.wh-mark.is-on {
+		opacity: 1;
+		pointer-events: auto;
+		clip-path: inset(0 0 0 0 round 999px);
+	}
+
+	.wh-mark.is-on:hover {
+		transform: scale(1.04);
+	}
+
+	.wh-mark.is-out {
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.35s;
+	}
+
+	@media (min-width: 58rem) {
+		.wh {
+			max-inline-size: 24rem;
+			margin: 0 0 0 auto;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.wh-ch,
+		.wh-mark,
+		.is-found .is-hit .wh-ch {
+			transition: none;
+			animation: none;
+		}
+	}
+</style>

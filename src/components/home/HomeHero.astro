@@ -1,5 +1,6 @@
 ---
 import PopularChips from './PopularChips.astro';
+import WordHunt from './WordHunt.astro';
 ---
 
 <div class="home-hero">
@@ -23,22 +24,7 @@ import PopularChips from './PopularChips.astro';
 		</p>
 		<PopularChips />
 	</div>
-	{/*
-		Decorative, so alt="" — it repeats the headline rather than adding to it.
-		Plain <img> from public/ rather than inlined: 51 KB of markup on every
-		home-page load, uncacheable, versus one separately cached request that
-		does not block render. width/height are the SVG's own viewBox units,
-		present only to give the box an aspect ratio so nothing reflows when it
-		arrives (spec 04 targets CLS < 0.05).
-	*/}
-	<img
-		class="home-hero-art"
-		src="/illustrations/hero.svg"
-		alt=""
-		width="212"
-		height="160"
-		decoding="async"
-	/>
+	<WordHunt />
 </div>
 
 <style>
@@ -85,8 +71,8 @@ import PopularChips from './PopularChips.astro';
 	   forced-colors mode discards it and nothing is lost.  */
 	/* Yellow highlighter over the bottom of the letters. Deliberately not the
 	   accent ramp: a blue rule under bold blue text reads as a hyperlink, and
-	   this phrase isn't one — and the yellow picks up the sticky note in the
-	   hero illustration. */
+	   this phrase isn't one — and the same yellow is the marker that circles
+	   each found word on the hero word-search board. */
 	.home-headline-mark {
 		/* Slightly deeper in dark mode, where a full-brightness marker glares
 		   against a near-black page. Dark default, light override, matching the
@@ -122,22 +108,14 @@ import PopularChips from './PopularChips.astro';
 		margin-block-end: 2rem;
 	}
 
-	/* Deliberately small while stacked. At full width it costs ~320 px of
-	   vertical space and pushes "Browse by section" — the one interaction the
-	   front page exists for (spec 04) — off the fold on a laptop at 900 px and
-	   on most phones. Capped, it stays a supporting mark. */
-	.home-hero-art {
-		display: block;
-		inline-size: 100%;
-		max-inline-size: 20rem;
-		block-size: auto;
-		margin: 2rem auto 0;
-	}
+	/* The word-search board (WordHunt.astro) sizes and places itself: capped
+	   while stacked so "Browse by section" stays above the fold, full column
+	   width side by side. */
 
 	/* Side-by-side only once both columns can hold their content: the
-	   illustration wants ~24rem before it reads as a thumbnail, and the
+	   word-search board wants ~24rem before it reads as a thumbnail, and the
 	   headline needs ~28rem to avoid breaking "web stack" onto a third line at
-	   its clamped 4rem size. Below that the two stack, art last — the copy and
+	   its clamped 4rem size. Below that the two stack, board last — the copy and
 	   the chips are what the reader came for, so they stay first in the scroll
 	   as well as first in the DOM. */
 	@media (min-width: 58rem) {
@@ -153,11 +131,6 @@ import PopularChips from './PopularChips.astro';
 		.home-tagline {
 			margin-inline: 0;
 			margin-block-end: 1.75rem;
-		}
-
-		.home-hero-art {
-			max-inline-size: none;
-			margin: 0;
 		}
 	}
 </style>
