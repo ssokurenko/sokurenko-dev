@@ -24,6 +24,9 @@ cheatsheet:
   tags: [rattle, rust, formal-verification, contracts, proofs, antt]
   related: [languages/rust]
   pdf: true
+  video:
+    youtube: XXf9VrOUasM
+    title: "Rattle: Rust Where Every Runtime Check Becomes a Proof"
 ---
 
 ## Mental model

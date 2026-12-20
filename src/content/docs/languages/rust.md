@@ -13,6 +13,9 @@ cheatsheet:
   difficulty: intermediate
   tags: [rust, ownership, borrowing, lifetimes]
   pdf: true
+  video:
+    youtube: 4kPsnk5x9Ac
+    title: "Rust the Compiler Accepts: Ownership, Borrowing and Errors"
 ---
 
 ## Mental model
