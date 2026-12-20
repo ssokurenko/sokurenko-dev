@@ -21,6 +21,9 @@ cheatsheet:
   difficulty: beginner
   tags: [ai, claude, anthropic, agents, productivity]
   related: [tooling/claude-code, backend/mcp]
+  video:
+    youtube: YAc3yEd2PKU
+    title: "Claude Duet: Set It Up, Delegate Real Work, Stay in Control"
 ---
 
 ## Mental model

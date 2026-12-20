@@ -17,6 +17,9 @@ cheatsheet:
   difficulty: intermediate
   tags: [oop, generics, async, linq]
   related: [languages/typescript, languages/linq]
+  video:
+    youtube: wr8SSU0tF8g
+    title: "C# Without Runtime Surprises: Copies, Nulls and await"
 ---
 
 ## Mental model
