@@ -38,6 +38,9 @@ cheatsheet:
     - tooling/playwright
     - tooling/vitest
     - tooling/claude-code
+  video:
+    youtube: V-TbfD-B5Wk
+    title: "Testing for Coding Agents: Let the Agent Find Its Own Bugs"
 ---
 
 ## Mental model
