@@ -2,7 +2,7 @@
 title: Data Architecture for Web Developers
 description: OLTP vs OLAP, warehouses and lakes, source of truth, cloud vs self-hosting, distributed systems, microservices, serverless and privacy law — in plain words, with every abbreviation explained.
 cheatsheet:
-  slug: data-system-tradeoffs
+  slug: data-architecture
   section: foundations
   summary: OLTP vs OLAP, warehouses and lakes, cloud vs self-hosted, one machine vs many, privacy law — in plain words, with every abbreviation decoded.
   topicVersion: "N/A"
