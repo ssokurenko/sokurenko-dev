@@ -1,5 +1,5 @@
 ---
-title: "No Silver Database: Data System Tradeoffs"
+title: Data Architecture for Web Developers
 description: OLTP vs OLAP, warehouses and lakes, source of truth, cloud vs self-hosting, distributed systems, microservices, serverless and privacy law — in plain words, with every abbreviation explained.
 cheatsheet:
   slug: data-system-tradeoffs
