@@ -253,7 +253,7 @@ npx eslint --quiet "$file" >&2 || exit 2
   }],
   "Stop": [{
     "hooks": [{ "type": "command", "command":
-      "npm run check >&2||{ echo no;exit 2; }"
+      "npm run check >&2 || (echo no; exit 2)"
     }]
   }]
 } }
