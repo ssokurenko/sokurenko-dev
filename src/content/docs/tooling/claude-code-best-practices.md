@@ -175,19 +175,20 @@ stderr goes back to Claude as the reason to keep working.
 ```json
 {
   "hooks": {
-    "Stop": [{
-      "hooks": [{
-        "type": "command",
-        "command": "npm run check 1>&2 || exit 2"
-      }]
-    }]
+    "Stop": [{ "hooks": [{
+      "type": "command",
+      "command":
+        "npm run check >&2 || (echo no; exit 2)"
+    }] }]
   }
 }
 ```
 
-> **Gotcha:** Only exit code 2 blocks. Drop the `|| exit 2` and a failed
+> **Gotcha:** Only exit code 2 blocks. Drop the `exit 2` and a failed
 > check exits 1, which Claude Code treats as a non-blocking error, so the
-> turn ends anyway. After eight blocks in a row with no tool call
+> turn ends anyway. Drop the `echo no` and stdout is empty, so exit 2 is
+> ignored too whenever stderr contains `No such file`, as any `ENOENT`
+> test failure does. After eight blocks in a row with no tool call
 > between them, Claude Code ends the turn regardless.
 
 ## Enforce rules that have no exceptions

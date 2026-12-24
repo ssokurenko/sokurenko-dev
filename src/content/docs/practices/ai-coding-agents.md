@@ -229,7 +229,7 @@ command it ran and the output, not "all tests pass".
     "Stop": [{ "hooks": [{
       "type": "command",
       "command":
-        "npx tsc --noEmit 1>&2 || exit 2"
+        "npx tsc --noEmit >&2||(echo no;exit 2)"
     }] }]
   }
 }
@@ -237,7 +237,9 @@ command it ran and the output, not "all tests pass".
 
 > **Tip:** Exit code 2 blocks the stop and feeds stderr back to the
 > agent as the reason, so it keeps fixing until the check passes —
-> Claude Code caps repeated blocks to prevent an endless loop.
+> Claude Code caps repeated blocks to prevent an endless loop. Keep the
+> `echo no`: with an empty stdout, exit 2 is ignored when stderr contains
+> `No such file`.
 
 ## Reviewing agent diffs
 
