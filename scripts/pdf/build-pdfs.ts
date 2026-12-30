@@ -12,12 +12,12 @@
  */
 import { mkdirSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { createHash } from 'node:crypto';
 import fg from 'fast-glob';
 import matter from 'gray-matter';
 import { PDFDocument } from 'pdf-lib';
 import { assertTypstInstalled, typstCompile, REPO_ROOT } from './typst-runner.ts';
 import { prepareBody } from './prepare-body.ts';
+import { pdfContentHash, renderEntry } from './entry.ts';
 import {
   cheatsheetSchema,
   hasTopicVersion,
@@ -54,10 +54,6 @@ interface ManifestEntry {
   bytes: number;
   pages: number;
   hash: string;
-}
-
-function sha256(input: string): string {
-  return createHash('sha256').update(input).digest('hex');
 }
 
 function readTemplateFingerprint(): string {
@@ -134,23 +130,28 @@ async function main() {
       : '';
 
     for (const format of FORMATS) {
-      // `staleAge` is in the key because it is the one rendered value that
-      // changes with the calendar rather than with the source: without it a
-      // sheet that crossed the 180-day line — or aged from "7 months" to
-      // "8 months" — would keep serving the cached PDF forever.
-      const contentHash = sha256(
-        [
-          preparedBody,
-          JSON.stringify(cs),
-          staleAge,
-          // Worded in TS, not the template, so a wording change would
-          // otherwise leave every cached PDF on the old sentence.
-          videoLine,
-          templateFingerprint,
-          formatConfigSource(format),
-          'typst:0.15.x',
-        ].join('\n---\n'),
-      );
+      // Root-relative paths: `typst compile` is invoked with `--root
+      // REPO_ROOT` (see typst-runner.ts), under which an OS-absolute path
+      // like `/Users/...` gets misread as `<root>/Users/...`. A leading
+      // `/` here means "relative to --root", which is what we want.
+      const entrySource = renderEntry({
+        format,
+        title: String((data as any).title ?? cs.slug),
+        summary: cs.summary,
+        url,
+        topicVersion: hasTopicVersion(cs.topicVersion) ? cs.topicVersion : '',
+        lastVerified,
+        stale,
+        staleAge,
+        videoLine,
+        bodyPath: '/' + path.relative(REPO_ROOT, bodyPath),
+      });
+      const contentHash = pdfContentHash({
+        entry: entrySource,
+        body: preparedBody,
+        template: templateFingerprint,
+        formatConfig: formatConfigSource(format),
+      });
 
       const outFile = path.join(OUT_DIR, `${cs.slug}-kindle-${format}.pdf`);
       const cacheFile = path.join(CACHE_DIR, `${cs.slug}-kindle-${format}.pdf`);
@@ -176,29 +177,6 @@ async function main() {
       }
 
       const entryPath = path.join(ENTRY_DIR, `${cs.slug}-${format}.typ`);
-      // Root-relative paths: `typst compile` is invoked with `--root
-      // REPO_ROOT` (see typst-runner.ts), under which an OS-absolute path
-      // like `/Users/...` gets misread as `<root>/Users/...`. A leading
-      // `/` here means "relative to --root", which is what we want.
-      const rootRelativeBodyPath = '/' + path.relative(REPO_ROOT, bodyPath);
-      const entrySource = [
-        `#import "/typst/cheatsheet.typ": cheatsheet`,
-        `#import "/typst/formats/kindle-${format}.typ": format`,
-        '#cheatsheet(',
-        '  format: format,',
-        `  title: ${JSON.stringify(String((data as any).title ?? cs.slug))},`,
-        `  summary: ${JSON.stringify(cs.summary)},`,
-        `  url: ${JSON.stringify(url)},`,
-        // Empty means "no version to pin" — the template drops the
-        // segment rather than printing "Version N/A" on the cover.
-        `  topic-version: ${JSON.stringify(hasTopicVersion(cs.topicVersion) ? cs.topicVersion : '')},`,
-        `  last-verified: ${JSON.stringify(lastVerified)},`,
-        `  stale: ${stale},`,
-        `  stale-age: ${JSON.stringify(staleAge)},`,
-        `  video-line: ${JSON.stringify(videoLine)},`,
-        `  body-path: ${JSON.stringify(rootRelativeBodyPath)},`,
-        ')',
-      ].join('\n');
       writeFileSync(entryPath, entrySource);
 
       try {
