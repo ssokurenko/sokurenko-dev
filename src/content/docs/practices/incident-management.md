@@ -35,6 +35,7 @@ cheatsheet:
   difficulty: intermediate
   tags: [sre, slo, incidents, postmortem, on-call]
   related:
+    - practices/site-reliability-engineering
     - infrastructure/opentelemetry
     - foundations/microservices
     - practices/adr-design-docs
